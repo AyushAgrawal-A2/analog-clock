@@ -1,5 +1,3 @@
-setInterval(update, 1000);
-
 const secondElement = document.querySelector(".second");
 const minuteElement = document.querySelector(".minute");
 const hourElement = document.querySelector(".hour");
@@ -20,3 +18,6 @@ function update() {
 function setAngle(element, angle) {
   element.style.setProperty("--angle", `${angle}deg`);
 }
+
+update();
+setInterval(update, 1000);

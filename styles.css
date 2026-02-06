@@ -1,46 +1,140 @@
 * {
   margin: 0px;
   box-sizing: border-box;
-  --size: min(80vw, 80vh);
+  --size: min(70vw, 70vh);
+}
+
+:root {
+  --bg-color: #0a0e27;
+  --clock-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --clock-border: rgba(255, 255, 255, 0.2);
+  --text-color: #ffffff;
+  --shadow: rgba(102, 126, 234, 0.5);
+  --accent: #ffd700;
+}
+
+body.light-theme {
+  --bg-color: #f0f4f8;
+  --clock-bg: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  --clock-border: rgba(0, 0, 0, 0.1);
+  --text-color: #2d3748;
+  --shadow: rgba(0, 0, 0, 0.2);
+  --accent: #ff6b6b;
 }
 
 body {
-  background-color: black;
+  background: var(--bg-color);
   overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  transition: background 0.3s ease;
+}
+
+div.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+div.digital-display {
+  text-align: center;
+  padding: 1.5rem 2rem;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  border: 1px solid var(--clock-border);
+  box-shadow: 0 8px 32px var(--shadow);
+  animation: fadeIn 1s ease;
+}
+
+div.time-display {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--text-color);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 20px var(--shadow);
+}
+
+div.date-display {
+  font-size: 1.2rem;
+  color: var(--text-color);
+  opacity: 0.8;
+  margin-top: 0.5rem;
 }
 
 div.clock {
   position: relative;
-  margin: auto;
-  top: 10vh;
   height: var(--size);
   width: var(--size);
   border-radius: 50%;
-  background-color: hsl(194, 50%, 50%);
-  border: 2px solid silver;
+  background: var(--clock-bg);
+  border: 8px solid var(--clock-border);
+  box-shadow: 
+    0 0 60px var(--shadow),
+    inset 0 0 20px rgba(0, 0, 0, 0.1);
+  animation: clockAppear 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
 div.clock::after {
   content: "";
-  height: calc(var(--size) * 0.05);
-  width: calc(var(--size) * 0.05);
+  height: calc(var(--size) * 0.06);
+  width: calc(var(--size) * 0.06);
   border-radius: 50%;
-  background-color: black;
+  background: var(--accent);
   position: absolute;
   left: 50%;
   top: 50%;
   translate: -50% -50%;
+  box-shadow: 0 0 20px var(--accent);
+  z-index: 10;
+}
+
+div.tick-marks {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+}
+
+div.tick-marks::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 5.5deg,
+    var(--text-color) 5.5deg,
+    var(--text-color) 6deg
+  );
+  mask: radial-gradient(circle, transparent 85%, black 86%, black 92%, transparent 93%);
+  -webkit-mask: radial-gradient(circle, transparent 85%, black 86%, black 92%, transparent 93%);
+  opacity: 0.3;
 }
 
 div.number {
   --rotation: 0deg;
   position: absolute;
   text-align: center;
-  font-size: calc(var(--size) * 0.1);
-  color: white;
+  font-size: calc(var(--size) * 0.12);
+  color: var(--text-color);
+  font-weight: 700;
   height: 100%;
   width: 100%;
   rotate: var(--rotation);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+div.number:hover {
+  transform: scale(1.2);
+  color: var(--accent);
 }
 
 div.hand {
@@ -52,23 +146,30 @@ div.hand {
   transform-origin: bottom;
   border-radius: 10px;
   transform: rotate(var(--angle));
-  background-color: black;
+  transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+  z-index: 5;
 }
 
 div.hand.hour {
   height: 30%;
-  width: 2.5%;
+  width: 3%;
+  background: linear-gradient(180deg, var(--text-color) 0%, rgba(0,0,0,0.8) 100%);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
 }
 
 div.hand.minute {
-  height: 35%;
-  width: 2%;
+  height: 38%;
+  width: 2.5%;
+  background: linear-gradient(180deg, var(--text-color) 0%, rgba(0,0,0,0.7) 100%);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
 }
 
 div.hand.second {
-  background-color: red;
-  height: 40%;
-  width: 1%;
+  background: var(--accent);
+  height: 42%;
+  width: 1.5%;
+  box-shadow: 0 0 10px var(--accent);
+  transition: transform 0.05s cubic-bezier(0.4, 0.0, 0.2, 1);
 }
 
 div.number.n1 {
@@ -117,4 +218,73 @@ div.number.n10 {
 
 div.number.n11 {
   --rotation: 330deg;
+}
+
+button.theme-toggle {
+  position: fixed;
+  top: 2rem;
+  right: 2rem;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 2px solid var(--clock-border);
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 100;
+  box-shadow: 0 4px 20px var(--shadow);
+}
+
+button.theme-toggle:hover {
+  transform: scale(1.1) rotate(20deg);
+  box-shadow: 0 6px 30px var(--shadow);
+}
+
+button.theme-toggle:active {
+  transform: scale(0.95) rotate(20deg);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes clockAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --size: min(85vw, 85vh);
+  }
+  
+  div.time-display {
+    font-size: 2rem;
+  }
+  
+  div.date-display {
+    font-size: 1rem;
+  }
+  
+  button.theme-toggle {
+    width: 50px;
+    height: 50px;
+    top: 1rem;
+    right: 1rem;
+  }
 }
